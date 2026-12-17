@@ -1,44 +1,20 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import { useState, useEffect } from "react";
-import Preloader from "@/components/Preloader";
-
-const queryClient = new QueryClient();
-
-const App = () => {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2400);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) {
-    return <Preloader />;
-  }
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
-};
-
-export default App;
+import CinematicMotion, { IntroPanel } from './CinematicMotion';
+import PortfolioMotion from './PortfolioMotion';
+import AIAvatar from './AIAvatar';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ArrowDown, ArrowLeft, ArrowRight, Download, Github, Linkedin, Mail } from 'lucide-react';
+const projects = [
+ {name:'BuildVerse', type:'01 / WEB DEVELOPMENT + AI', desc:'An AI-powered web application builder inspired by v0 and Lovable. Natural language prompts become website code through an integrated generative AI workflow.', stack:'Generative AI · LLM integration · Web development', theme:'violet'},
+ {name:'ShareVault', type:'02 / FULL-STACK ENGINEERING', desc:'Secure cloud file sharing with drag-and-drop uploads, JWT authentication, AWS S3 storage, password-protected links and configurable expiry.', stack:'React · Node.js · MongoDB · AWS S3', theme:'blue'},
+ {name:'macOS Portfolio', type:'03 / CREATIVE DEVELOPMENT', desc:'An interactive desktop-inspired portfolio with draggable windows, reusable React components and terminal-style navigation.', stack:'React · Sass · JavaScript', theme:'cream'}
+];
+const skills=['Java','JavaScript','TypeScript','React','Next.js','Node.js','Express','MongoDB','SQL','Tailwind','Three.js','AWS S3','Git','Docker','GenAI','RAG','OpenRouter','REST APIs'];
+function Reveal({children, className=''}:{children:React.ReactNode,className?:string}) {const reduced=useReducedMotion();return <motion.div className={className} initial={reduced?false:{opacity:0,y:32}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{duration:.65}}>{children}</motion.div>}
+export default function App(){const [active,setActive]=useState(0);const [menu,setMenu]=useState(false);const rail=useRef<HTMLDivElement>(null);const [progress,setProgress]=useState(0);useEffect(()=>{const update=()=>setProgress(window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));window.addEventListener('scroll',update,{passive:true});update();return()=>window.removeEventListener('scroll',update)},[]);function move(i:number){const n=(i+projects.length)%projects.length;setActive(n);rail.current?.children[n]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}return <><PortfolioMotion/><CinematicMotion/><div className="progress" style={{width:`${progress*100}%`}}/><header><a className="brand" href="#home">shriti<span>.</span></a><button className="menu" onClick={()=>setMenu(!menu)} aria-expanded={menu}>Menu</button><nav className={menu?'open':''}>{['About','Work','Skills','Experience','Contact'].map(x=><a key={x} href={'#'+x.toLowerCase()} onClick={()=>setMenu(false)}>{x}</a>)}</nav><a className="pill small" href="/resume.pdf" download>Resume <Download size={14}/></a></header><main>
+<section className="hero" id="home"><div className="hero-grid"/><div className="hero-orbit"/><div className="hero-top eyebrow">INDEPENDENT DEVELOPER <span>INDIA / 2026</span></div><AIAvatar/><div className="hero-name">SHRITI<br/>SRIVASTAVA</div><div className="hero-copy"><div className="eyebrow">HELLO, I'M SHRITI</div><h1>Full-stack &<br/><i>AI Developer.</i></h1><a className="pill" href="#work">Explore my work <ArrowDown size={16}/></a></div><p className="hero-note">Building thoughtful digital experiences at the intersection of engineering and artificial intelligence.</p><span className="hero-index">01 — 06</span></section>
+<IntroPanel/><section id="about" className="about section"><Reveal><div className="eyebrow">01 / ABOUT ME</div><h2>Code that <i>creates.</i><br/>Ideas that connect.</h2></Reveal><div className="about-grid"><Reveal className="stat"><strong>12+</strong><span>Website pages delivered during internship</span></Reveal><Reveal className="arch"><span className="eyebrow">A LITTLE ABOUT ME</span><h3>Curious by nature.<br/>Developer by choice.</h3><p>I'm Shriti, an MCA student at SRM University and a full-stack developer exploring AI-powered applications. I enjoy building reliable, intuitive experiences from interface to backend.</p></Reveal><Reveal className="stat"><strong>30+</strong><span>Products organized across 12 categories</span></Reveal></div></section>
+<section id="work" className="section work"><Reveal><div className="eyebrow">02 / SELECTED WORK</div><div className="section-head"><h2>Made with <i>purpose.</i></h2><div className="controls"><button aria-label="Previous project" onClick={()=>move(active-1)}><ArrowLeft/></button><button aria-label="Next project" onClick={()=>move(active+1)}><ArrowRight/></button></div></div></Reveal><div className="rail" ref={rail} onScroll={()=>{const el=rail.current;if(el){const cards=Array.from(el.children);setActive(cards.reduce((best,c,i)=>Math.abs((c as HTMLElement).offsetLeft-el.offsetLeft-el.scrollLeft)<Math.abs((cards[best] as HTMLElement).offsetLeft-el.offsetLeft-el.scrollLeft)?i:best,0))}}}>{projects.map(p=><article key={p.name} className="project"><div className={'mock '+p.theme}><div className="mock-bar"><span>● ● ●</span><span>CONCEPT / PROJECT</span></div><div className="mock-inner"><span>{p.type}</span><strong>{p.name}<span>.</span></strong><div className="mock-lines"><b/><b/><b/></div><div className="mock-grid"><b/><b/><b/></div><div className="mock-scan" aria-hidden="true"/></div></div><div className="project-copy"><span className="eyebrow">{p.type}</span><h3>{p.name}</h3><p>{p.desc}</p><small>{p.stack}</small></div></article>)}</div><div className="dots">{projects.map((p,i)=><button key={p.name} aria-label={`Show ${p.name}`} className={active===i?'selected':''} onClick={()=>move(i)}/>)}</div><a className="text-link" href="https://github.com/Shriti007" target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight size={16}/></a></section>
+<section id="skills" className="skills section"><Reveal><div className="eyebrow">03 / TOOLKIT</div><h2>The stack, <i>in your hands.</i></h2><p>Drag the bubbles to explore my technical toolkit.</p></Reveal><div className="bubble-field">{skills.map((s,i)=><motion.div key={s} className={'bubble b'+i%3} drag dragConstraints={{left:-55,right:55,top:-40,bottom:40}} dragElastic={.15} dragSnapToOrigin whileDrag={{scale:1.15,zIndex:10}} whileHover={{scale:1.08}} style={{rotate:(i%5-2)*5}}>{s}</motion.div>)}</div></section>
+<section id="experience" className="section experience"><Reveal><div className="eyebrow">04 / EXPERIENCE & EDUCATION</div><h2>Always <i>evolving.</i></h2></Reveal><div className="timeline"><Reveal className="timeline-row"><span>INTERNSHIP</span><div><h3>Web Developer</h3><h4>Bloemed Pharmaceuticals</h4><p>Delivered a responsive 12+ page website, optimized Core Web Vitals through lazy loading, and built interactive Canvas animations.</p><small>HTML5 · SCSS · Bootstrap · JavaScript</small></div></Reveal><Reveal className="timeline-row"><span>2025 – 2027</span><div><h3>Master of Computer Applications</h3><p>SRM University, Chennai · Pursuing</p></div></Reveal><Reveal className="timeline-row"><span>2022 – 2025</span><div><h3>Bachelor of Computer Applications</h3><p>Shri Ramswaroop Memorial College, Lucknow University</p></div></Reveal></div></section>
+<section id="contact" className="section contact"><Reveal><div className="eyebrow">05 / GET IN TOUCH</div><h2>Have an idea?<br/>Let's build it <i>together.</i></h2><a className="pill" href="mailto:shritisri07@gmail.com">Say hello <ArrowUpRight size={18}/></a><div className="socials"><a href="https://github.com/Shriti007" target="_blank" rel="noreferrer"><Github/> GitHub</a><a href="https://www.linkedin.com/in/shriti-srivastava-12bbaa252/" target="_blank" rel="noreferrer"><Linkedin/> LinkedIn</a><a href="mailto:shritisri07@gmail.com"><Mail/> Email</a><a href="/resume.pdf" download><Download/> Resume</a></div></Reveal></section></main><footer><span>© 2026 Shriti Srivastava</span><a href="#home">Back to top ↑</a></footer></>}
